@@ -28,6 +28,12 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Install Gradle 9.6.0
+        run: |
+          curl -fsSL -o gradle.zip https://services.gradle.org/distributions/gradle-9.6.0-bin.zip
+          unzip -q gradle.zip -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/gradle-9.6.0/bin" >> "$GITHUB_PATH"
+
       - name: Install Android SDK
         run: |
           ANDROID_HOME="$RUNNER_TEMP/android-sdk"
@@ -47,11 +53,8 @@ jobs:
             "build-tools;36.0.0" \
             "ndk;21.4.7075529"
 
-      - name: Make Gradle wrapper executable
-        run: chmod +x gradlew
-
       - name: Build debug APK
-        run: ./gradlew :application:app:assembleDebug --no-daemon --console=plain > build.log 2>&1
+        run: gradle :application:app:assembleDebug --no-daemon --console=plain > build.log 2>&1
 
       - name: Locate and rename APK
         id: apk
