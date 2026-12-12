@@ -46,6 +46,14 @@ android {
     }
 
     signingConfigs {
+        // Fixed debug keystore: every Actions build shares one signature,
+        // so users can install updates without uninstalling first.
+        getByName("debug") {
+            storeFile = file("keystore/lanvlcplayer.jks")
+            storePassword = "guwenstudy2026"
+            keyAlias = "guwenstudy"
+            keyPassword = "guwenstudy2026"
+        }
         create("release") {
             if (providers.gradleProperty("keyStoreFile").isPresent) {
                 storeFile = file(providers.gradleProperty("keyStoreFile").get())
@@ -78,7 +86,9 @@ android {
         }
         getByName("vlcBundle")
         getByName("vlcBundleAmazon")
-        getByName("debug")
+        getByName("debug") {
+            signingConfig = signingConfigs.getByName("debug")
+        }
         getByName("dev")
     }
 
@@ -138,6 +148,7 @@ dependencies {
     implementation(project(":application:vlc-android"))
     implementation(project(":application:television"))
     implementation(project(":application:remote-access-server"))
+    implementation("com.hierynomus:smbj:0.11.5")
     testImplementation(project(":application:television"))
     testImplementation(project(":application:remote-access-server"))
 
