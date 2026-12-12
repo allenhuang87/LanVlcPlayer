@@ -94,8 +94,8 @@ class LanVlcPlayerActivity : Activity() {
         root.addView(anonymousCheck, layoutParams(WRAP))
 
         val smbButtons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        smbButtons.addView(button("浏览 SMB") { browseSmb() }, layoutParams(0, 1f))
-        smbButtons.addView(button("播放当前路径") { playCurrentSmbPath() }, layoutParams(0, 1f))
+        smbButtons.addView(button("浏览 SMB") { browseSmb() }, layoutParams(0, WRAP, 1f))
+        smbButtons.addView(button("播放当前路径") { playCurrentSmbPath() }, layoutParams(0, WRAP, 1f))
         root.addView(smbButtons, layoutParams(WRAP))
 
         adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, mutableListOf<String>())
