@@ -136,7 +136,7 @@ class LanVlcPlayerActivity : Activity() {
         }, layoutParams(WRAP))
         val edit = EditText(this).apply {
             setText(value)
-            singleLine = true
+            isSingleLine = true
             textSize = 14f
         }
         parent.addView(edit, layoutParams(WRAP))
@@ -253,9 +253,14 @@ class LanVlcPlayerActivity : Activity() {
                         listOf(
                             AuthenticationContext(
                                 userEdit.text.toString(),
-                                passwordEdit.text.toString(),
+                                passwordEdit.text.toString().toCharArray(),
                                 null
                             )
+                        )
+                    }
+                    if (share.isEmpty()) {
+                        return@withContext Result.failure(
+                            IllegalStateException("请先填写共享名，例如：影音资源")
                         )
                     }
                     var lastError: Exception? = null
@@ -263,24 +268,19 @@ class LanVlcPlayerActivity : Activity() {
                         try {
                             val connection = client.connect(host)
                             val session = connection.authenticate(auth)
-                            val found = if (share.isEmpty()) {
-                                session.listShares()
-                                    .filter { !it.name.endsWith("\$") }
-                                    .map { BrowserItem(it.name, ItemType.SHARE, it.name) }
-                            } else {
-                                val diskShare = session.connectShare(share) as DiskShare
-                                diskShare.list(path)
-                                    .filter { it.name != "." && it.name != ".." }
-                                    .map { info ->
-                                        val type = if (info.isDirectory) ItemType.DIR else ItemType.FILE
-                                        BrowserItem(info.name, type, joinPath(path, info.name))
-                                    }
-                                    .filter {
-                                        it.type == ItemType.DIR ||
-                                            mediaExtensions.contains(it.label.substringAfterLast('.').lowercase())
-                                    }
-                                    .sortedWith(compareBy({ it.type != ItemType.DIR }, { it.label.lowercase() }))
-                            }
+                            val diskShare = session.connectShare(share) as DiskShare
+                            val found = diskShare.list(path)
+                                .filter { it.fileName != "." && it.fileName != ".." }
+                                .map { info ->
+                                    val isDir = (info.fileAttributes and DIRECTORY_FLAG) != 0L
+                                    val type = if (isDir) ItemType.DIR else ItemType.FILE
+                                    BrowserItem(info.fileName, type, joinPath(path, info.fileName))
+                                }
+                                .filter {
+                                    it.type == ItemType.DIR ||
+                                        mediaExtensions.contains(it.label.substringAfterLast('.').lowercase())
+                                }
+                                .sortedWith(compareBy({ it.type != ItemType.DIR }, { it.label.lowercase() }))
                             return@withContext Result.success(found)
                         } catch (e: Exception) {
                             lastError = e
@@ -321,6 +321,7 @@ class LanVlcPlayerActivity : Activity() {
 
     companion object {
         private const val REQUEST_LOCAL_FILE = 1001
+        private const val DIRECTORY_FLAG = 0x10L
         private val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
         private val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
     }
