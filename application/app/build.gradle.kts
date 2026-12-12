@@ -148,7 +148,10 @@ dependencies {
     implementation(project(":application:vlc-android"))
     implementation(project(":application:television"))
     implementation(project(":application:remote-access-server"))
-    implementation("com.hierynomus:smbj:0.11.5")
+    implementation("com.hierynomus:smbj:0.11.5") {
+        exclude(group = "org.bouncycastle", module = "bcprov-jdk15on")
+        exclude(group = "org.bouncycastle", module = "bcprov-jdk15to18")
+    }
     testImplementation(project(":application:television"))
     testImplementation(project(":application:remote-access-server"))
 
